@@ -9,6 +9,7 @@ let room = null;
 let online = null;
 let unsubscribe = null;
 let busy = false;
+let sdkPromise = null;
 
 const buttons = cells.map((cell, index) => {
   const button = document.createElement("button");
@@ -86,17 +87,25 @@ async function onlineAction(action) {
   }
 }
 
+function loadSdk() {
+  sdkPromise ??= Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
+  ]).catch(error => {
+    sdkPromise = null;
+    throw error;
+  });
+  return sdkPromise;
+}
+
 async function connect() {
   if (online) return;
   const config = window.firebaseConfig;
   if (!config?.apiKey || !config.projectId || !config.appId) {
     throw new Error("Online play needs a Firebase web app config in firebase-config.js.");
   }
-  const [appSdk, authSdk, dbSdk] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
-    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
-  ]);
+  const [appSdk, authSdk, dbSdk] = await loadSdk();
   const app = appSdk.getApps()[0] || appSdk.initializeApp(config);
   const auth = authSdk.getAuth(app);
   await auth.authStateReady();
@@ -167,20 +176,25 @@ function play(cell) {
     render();
     return;
   }
-  const { code, game: expected } = room;
-  return onlineAction(() => online.runTransaction(online.db, async transaction => {
-    const ref = roomRef(code);
-    const game = (await transaction.get(ref)).data();
-    if (!game || game.round !== expected.round || game.lastCell !== expected.lastCell ||
-        !game.o || game.turn !== playerMark(game) || game.board[cell] || outcome(game.board)) {
-      throw new Error("The board changed. Check the current turn and try again.");
+  const { code, game } = room;
+  if (!game.o || game.turn !== playerMark(game) || game.board[cell] || outcome(game.board)) return;
+  // Sending the full board and round lets the rules reject moves based on an old board.
+  // Firestore shows the pending write locally and rolls it back if the server rejects it.
+  return onlineAction(async () => {
+    try {
+      await online.updateDoc(roomRef(code), {
+        board: { ...game.board, [cell]: game.turn },
+        turn: game.turn === "X" ? "O" : "X",
+        round: game.round,
+        lastCell: cell
+      });
+    } catch (error) {
+      if (error.code === "permission-denied") {
+        throw new Error("This move wasn’t accepted. Check the updated board and whose turn it is.");
+      }
+      throw error;
     }
-    transaction.update(ref, {
-      board: { ...game.board, [cell]: game.turn },
-      turn: game.turn === "X" ? "O" : "X",
-      lastCell: cell
-    });
-  }));
+  });
 }
 
 byId("create").addEventListener("click", createRoom);
@@ -227,3 +241,4 @@ if (inviteCode && roomCodePattern.test(inviteCode)) {
   notice("Click Join game to play with your friend.");
 }
 render();
+if (window.firebaseConfig?.projectId) void loadSdk().catch(() => {});
