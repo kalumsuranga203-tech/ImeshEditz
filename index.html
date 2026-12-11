@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    #board { display: grid; grid-template-columns: repeat(3, 4.5rem); gap: 0.4rem; }
+    #board button { height: 4.5rem; font-size: 2rem; cursor: pointer; }
+    #restart { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Tic-Tac-Toe</h1>
+  <p id="status" role="status"></p>
+  <div id="board"></div>
+  <button type="button" id="restart">Restart</button>
+
+  <script>
+    const board = document.querySelector("#board");
+    const status = document.querySelector("#status");
+
+    // The squares are numbered 0 to 8, starting at the top left.
+    const winningLines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+      [0, 4, 8], [2, 4, 6]             // diagonals
+    ];
+
+    const squares = Array(9).fill("");
+    let turn = "X";
+    let result = "";
+
+    const buttons = Array.from({ length: 9 }, (_, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.addEventListener("click", () => play(index));
+      board.append(button);
+      return button;
+    });
+
+    function render() {
+      status.textContent = result || `${turn}'s turn`;
+
+      buttons.forEach((button, index) => {
+        button.textContent = squares[index];
+        button.disabled = Boolean(result || squares[index]);
+        button.setAttribute("aria-label", `Square ${index + 1}, ${squares[index] || "empty"}`);
+      });
+    }
+
+    function play(index) {
+      if (result || squares[index]) return;
+      squares[index] = turn;
+
+      if (winningLines.some(line => line.every(square => squares[square] === turn))) {
+        result = `${turn} wins!`;
+      } else if (squares.every(square => square !== "")) {
+        result = "It's a draw!";
+      } else {
+        turn = turn === "X" ? "O" : "X";
+      }
+
+      render();
+    }
+
+    document.querySelector("#restart").addEventListener("click", () => {
+      squares.fill("");
+      turn = "X";
+      result = "";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
