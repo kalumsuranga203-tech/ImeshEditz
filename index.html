@@ -5,74 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tic-Tac-Toe</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem; }
-    #board { display: grid; grid-template-columns: repeat(3, 4.5rem); gap: 0.4rem; }
-    #board button { height: 4.5rem; font-size: 2rem; cursor: pointer; }
-    #restart { margin-top: 1rem; }
+    body { font: 1rem system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 30rem; }
+    button, input { font: inherit; padding: 0.45rem; }
+    form, .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+    #board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; max-width: 15rem; }
+    #board button { aspect-ratio: 1; font-size: 2rem; color: inherit; }
+    #invite a { overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <h1>Tic-Tac-Toe</h1>
+
+  <section aria-label="Online play">
+    <div id="lobby">
+      <button id="create" type="button">Create online game</button>
+
+      <form id="join-form">
+        <label for="room-code">Room code</label>
+        <input id="room-code" maxlength="32" size="12"
+               autocomplete="off" spellcheck="false" required>
+        <button id="join" type="submit">Join game</button>
+      </form>
+    </div>
+
+    <p id="invite" hidden>
+      Share this invite with your friend. Room code <strong id="invite-code"></strong>.
+      <a id="invite-link">Invite link</a>
+      <button id="copy" type="button">Copy link</button>
+    </p>
+
+    <p id="notice" role="status" hidden></p>
+  </section>
+
   <p id="status" role="status"></p>
-  <div id="board"></div>
-  <button type="button" id="restart">Restart</button>
+  <div id="board" aria-label="Game board"></div>
 
-  <script>
-    const board = document.querySelector("#board");
-    const status = document.querySelector("#status");
+  <div class="actions">
+    <button id="restart" type="button">Restart</button>
+    <button id="leave" type="button" hidden>Leave room</button>
+  </div>
 
-    // The squares are numbered 0 to 8, starting at the top left.
-    const winningLines = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
-      [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
-      [0, 4, 8], [2, 4, 6]             // diagonals
-    ];
-
-    const squares = Array(9).fill("");
-    let turn = "X";
-    let result = "";
-
-    const buttons = Array.from({ length: 9 }, (_, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.addEventListener("click", () => play(index));
-      board.append(button);
-      return button;
-    });
-
-    function render() {
-      status.textContent = result || `${turn}'s turn`;
-
-      buttons.forEach((button, index) => {
-        button.textContent = squares[index];
-        button.disabled = Boolean(result || squares[index]);
-        button.setAttribute("aria-label", `Square ${index + 1}, ${squares[index] || "empty"}`);
-      });
-    }
-
-    function play(index) {
-      if (result || squares[index]) return;
-      squares[index] = turn;
-
-      if (winningLines.some(line => line.every(square => squares[square] === turn))) {
-        result = `${turn} wins!`;
-      } else if (squares.every(square => square !== "")) {
-        result = "It's a draw!";
-      } else {
-        turn = turn === "X" ? "O" : "X";
-      }
-
-      render();
-    }
-
-    document.querySelector("#restart").addEventListener("click", () => {
-      squares.fill("");
-      turn = "X";
-      result = "";
-      render();
-    });
-
-    render();
-  </script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
