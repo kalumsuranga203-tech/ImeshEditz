@@ -3,48 +3,276 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tic-Tac-Toe</title>
+  <meta name="theme-color" content="#122a27">
+  <title>Christmas Tic-Tac-Toe</title>
+
   <style>
-    body { font: 1rem system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 30rem; }
-    button, input { font: inherit; padding: 0.45rem; }
-    form, .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
-    #board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; max-width: 15rem; }
-    #board button { aspect-ratio: 1; font-size: 2rem; color: inherit; }
-    #invite a { overflow-wrap: anywhere; }
+    :root {
+      color-scheme: dark;
+      font: 16px system-ui, sans-serif;
+      --ivory: #fff1dc;
+      --gold: #efcd88;
+      --muted: #cfdbd3;
+      --line: rgba(231, 202, 142, .27);
+    }
+
+    * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: clamp(1rem, 3vw, 2rem);
+      color: var(--ivory);
+      background: radial-gradient(ellipse at 50% 44%, #06161514, #0414117a),
+        url("winter-village.jpg") center / cover no-repeat #102927;
+    }
+
+    main {
+      width: min(100%, 31rem);
+      padding: clamp(1.18rem, 4vw, 2rem);
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 1.65rem;
+      background: linear-gradient(145deg, #18352ced, #091c1af5 75%);
+      box-shadow: 0 25px 80px #0009, inset 0 1px 0 #fff1;
+    }
+
+    header { margin-bottom: 1rem; }
+
+    .edition {
+      display: flex;
+      gap: .65rem;
+      justify-content: center;
+      align-items: center;
+      margin: 0 0 .25rem;
+      color: var(--gold);
+      font-size: .67rem;
+      font-weight: 700;
+      letter-spacing: .23em;
+      text-transform: uppercase;
+    }
+
+    .edition::before, .edition::after {
+      content: "";
+      width: 1.7rem;
+      height: 1px;
+      background: var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font: 500 clamp(2.15rem, 9vw, 4rem)/1.08 Georgia, serif;
+      letter-spacing: -.065em;
+      text-shadow: 0 3px 24px #0006;
+    }
+
+    #status {
+      min-height: 1.5rem;
+      margin: .6rem 0 .85rem;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    #board {
+      width: min(100%, 21rem);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(.35rem, 1.5vw, .6rem);
+      padding: .58rem;
+      border: 1px solid var(--line);
+      border-radius: 1.24rem;
+      background: #03110fb5;
+      box-shadow: inset 0 3px 13px #0008;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      min-height: 2.65rem;
+      padding: .55rem .85rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      color: var(--ivory);
+      background: #193830;
+      font-size: .83rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background-color 160ms, border-color 160ms, transform 160ms;
+    }
+
+    button:disabled { cursor: default; }
+
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid #ffd99a;
+      outline-offset: 3px;
+    }
+
+    button:not(:disabled):hover {
+      border-color: var(--gold);
+      background-color: #285047;
+    }
+
+    button:not(:disabled):active { transform: scale(.97); }
+
+    #board button {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
+      padding: 0;
+      border-radius: .82rem;
+      background: linear-gradient(150deg, #ffffff12, transparent 70%) #17362f;
+      box-shadow: inset 0 1px 0 #fff1, 0 2px 4px #0005;
+      font: 500 clamp(2rem, 12vw, 4rem)/1 Georgia, serif;
+    }
+
+    #board button[aria-label$=", X"] {
+      color: #ffacaa;
+      border-color: #fb929a61;
+      background-color: #492a31;
+      text-shadow: 0 1px 14px #ee596d50;
+    }
+
+    #board button[aria-label$=", O"] {
+      color: #ffe0a0;
+      border-color: #f9d48370;
+      background-color: #49402b;
+      text-shadow: 0 1px 14px #f5c46150;
+    }
+
+    #board button:not(:disabled):hover { background-color: #295044; }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin: .85rem 0 0;
+    }
+
+    .actions button:disabled { opacity: .65; }
+
+    section {
+      margin-top: 1.05rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+    }
+
+    #lobby {
+      display: grid;
+      gap: .7rem;
+      width: min(100%, 21rem);
+      margin-inline: auto;
+    }
+
+    #create {
+      color: #322411;
+      border-color: #fce2ac;
+      background: linear-gradient(#f9dda0, #d8ae65);
+      box-shadow: 0 5px 16px #0a110b66;
+    }
+
+    #create:not(:disabled):hover {
+      background: linear-gradient(#fff0c6, #eac078);
+    }
+
+    #join-form {
+      display: grid;
+      align-items: end;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .3rem .5rem;
+      text-align: left;
+    }
+
+    #join-form label {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    input {
+      min-width: 0;
+      width: 100%;
+      height: 2.65rem;
+      padding: .55rem .65rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      color: var(--ivory);
+      background: #061a17;
+    }
+
+    #invite, #notice {
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.55;
+    }
+
+    #invite-code {
+      display: block;
+      margin: .25rem 0 .6rem;
+      color: var(--gold);
+      font: .8rem ui-monospace, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    #invite a {
+      margin-right: .55rem;
+      color: var(--gold);
+    }
+
+    #notice:not([hidden]) { margin-top: .7rem; }
+
+    @media (max-width: 550px) {
+      body { background-position: 77% center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Tic-Tac-Toe</h1>
+  <main>
+    <header>
+      <p class="edition">Christmas Edition</p>
+      <h1>Tic-Tac-Toe</h1>
+    </header>
 
-  <section aria-label="Online play">
-    <div id="lobby">
-      <button id="create" type="button">Create online game</button>
+    <p id="status" role="status"></p>
+    <div id="board" aria-label="Game board"></div>
 
-      <form id="join-form">
-        <label for="room-code">Room code</label>
-        <input id="room-code" maxlength="32" size="12"
-               autocomplete="off" spellcheck="false" required>
-        <button id="join" type="submit">Join game</button>
-      </form>
+    <div class="actions">
+      <button id="restart" type="button">Restart</button>
+      <button id="leave" type="button" hidden>Leave room</button>
     </div>
 
-    <p id="invite" hidden>
-      Share this invite with your friend. Room code <strong id="invite-code"></strong>.
-      <a id="invite-link">Invite link</a>
-      <button id="copy" type="button">Copy link</button>
-    </p>
+    <section aria-label="Online play">
+      <div id="lobby">
+        <button id="create" type="button">Create online game</button>
+        <form id="join-form">
+          <label for="room-code">Room code</label>
+          <input id="room-code" maxlength="32" autocomplete="off"
+                 spellcheck="false" required>
+          <button id="join" type="submit">Join game</button>
+        </form>
+      </div>
 
-    <p id="notice" role="status" hidden></p>
-  </section>
+      <div id="invite" hidden>
+        Share this invite with your friend.
+        <strong id="invite-code" aria-label="Room code"></strong>
+        <a id="invite-link">Invite link</a>
+        <button id="copy" type="button">Copy link</button>
+      </div>
 
-  <p id="status" role="status"></p>
-  <div id="board" aria-label="Game board"></div>
-
-  <div class="actions">
-    <button id="restart" type="button">Restart</button>
-    <button id="leave" type="button" hidden>Leave room</button>
-  </div>
+      <p id="notice" role="status" hidden></p>
+    </section>
+  </main>
 
   <script src="firebase-config.js"></script>
   <script type="module" src="game.js"></script>
